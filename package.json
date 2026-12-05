@@ -1,0 +1,22 @@
+{
+  "name": "uytop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UyTop: a real estate marketplace (React, NestJS, Prisma, PostgreSQL)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:deploy": "npm --prefix backend run db:deploy",
+    "db:seed": "npm --prefix backend run seed",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix backend test && npm --prefix backend run test:e2e && npm --prefix frontend test",
+    "format": "npm --prefix backend run format && npm --prefix frontend run format"
+  }
+}

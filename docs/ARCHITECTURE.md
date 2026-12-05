@@ -1,0 +1,49 @@
+# Arxitektura
+
+## Umumiy sxema
+
+```
+Brauzer (React) ──HTTP/JSON──> NestJS API ──Prisma──> PostgreSQL
+        │                          │
+        │                          └── uploads/ (rasm fayllari, /uploads orqali beriladi)
+        └── OpenStreetMap (xarita fonlari), Nominatim (manzil qidirish)
+```
+
+Frontend va backend bir-biriga faqat HTTP orqali bog'langan, shuning uchun ularni alohida joyga joylash mumkin.
+
+## Ma'lumotlar modeli
+
+`backend/prisma/schema.prisma` da oltita model bor:
+
+- **User**: ism, email, parol xeshi, telefon, profil rasmi, rol (`USER` yoki `ADMIN`).
+- **Category**: nom va `slug` (masalan, `kvartira`, `uy`, `ofis`, `yer`).
+- **Property**: sarlavha, tavsif, narx va valyuta, maydon, xonalar va hammomlar, tur (`SALE`, `RENT`), holat (`PENDING`, `APPROVED`, `REJECTED`), manzil, shahar, koordinatalar, egasi va kategoriyasi. `status`, `city`, `categoryId`, `ownerId` bo'yicha indekslar bor.
+- **PropertyImage**: e'lon rasmlari, `sortOrder` bilan.
+- **Favorite**: foydalanuvchi va e'lon juftligi (takrorlanmaydi).
+- **Inquiry**: e'lon egasiga yuborilgan xabar, `readAt` bilan.
+
+Migratsiyalar `backend/prisma/migrations/` da, ularni `prisma migrate deploy` qo'llaydi.
+
+## Backend
+
+Har bir sohaga alohida NestJS moduli ajratilgan (controller, service, DTO). Umumiy narsalar `common/` da:
+
+- `JwtAuthGuard` va `OptionalJwtAuthGuard` tokenni tekshiradi (ikkinchisi tokensiz so'rovni ham o'tkazadi, e'lon sahifasi uchun).
+- `RolesGuard` va `@Roles('ADMIN')` admin yo'llarini yopadi.
+- `RateLimitGuard` kirish va ro'yxatdan o'tishni cheklaydi (xotirada, IP va yo'l bo'yicha).
+- `isRealImage` yuklangan fayl boshidagi baytlarni tekshiradi.
+
+Qidiruv `properties.service.ts` dagi `buildWhere` da yig'iladi: har bir so'z alohida shart bo'lib `AND` bilan birlashadi, so'zning ichida esa maydonlar va transliteratsiya variantlari (`search-terms.ts`) `OR` bilan. Narx oralig'i har bir valyuta uchun alohida shartga aylantiriladi, shuning uchun bazada narx asl valyutasida turaveradi. Narx bo'yicha saralash esa so'mga o'tkazib xotirada bajariladi, chunki turli valyutalarni SQL ichida solishtirib bo'lmaydi.
+
+`currency/` moduli Markaziy bankdan kurslarni oladi, 6 soat keshlaydi, xato bo'lsa 5 daqiqadan keyin qayta urinadi, hech narsa kelmasa zaxira kursni qaytaradi.
+
+## Frontend
+
+- **Shell** (`components/Shell.jsx`): chap menyu (telefonda siljib chiqadigan panel), yuqori panel (qidiruv faqat e'lonlar sahifasida, til, valyuta, rejim, "E'lon qo'shish" tugmasi, profil) va pastki qism.
+- **Ma'lumot olish**: TanStack Query. So'rovlar `services/` da, kesh kalitlari sahifalarda.
+- **Holat**: Zustand (`store/`): kirish, valyuta, rejim. Hammasi `localStorage` da eslab qolinadi.
+- **Tarjima**: `i18n/dict.js` bitta tekis lug'at, har bir kalit `[uz, en, ru]`. Testlar uchala til to'liqligini tekshiradi.
+- **Narx**: `useMoney` hook'i e'lon narxini tanlangan valyutaga o'tkazadi, kurs `useRates` dan keladi.
+- **Mavzu**: ranglar `index.css` dagi CSS o'zgaruvchilari, `tailwind.config.js` ularni `ivory`, `paper`, `fg`, `accent` kabi nomlar bilan oladi. Qorong'i rejimda faqat o'zgaruvchilar qiymati almashadi. Doim to'q turadigan sirtlar (menyu, hero) uchun alohida `ink` va `cream` ranglari bor.
+- **Xarita**: `components/MapView.jsx` (`PropertyMap` va `LocationPicker`).
+- **Kod bo'laklari**: sahifalar `React.lazy` bilan alohida yuklanadi, kutubxonalar (`react`, `leaflet`, `framer-motion`) alohida chunk'larga bo'lingan.

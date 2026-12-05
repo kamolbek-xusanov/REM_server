@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ivory: 246 233 220;
+    --ivory-100: 239 223 207;
+    --ivory-200: 224 203 181;
+    --paper: 255 249 242;
+    --fg: 30 26 16;
+    --slate2-400: 120 100 86;
+    --slate2-500: 107 86 70;
+    --slate2-700: 74 56 43;
+    --accent: 122 39 39;
+    --gold-600: 138 79 23;
+    --okfg: 20 108 74;
+    --warnfg: 154 91 16;
+    --badfg: 178 58 52;
+    --glow: #fbe9d6;
+    color-scheme: light;
+  }
+  .dark {
+    --ivory: 18 14 9;
+    --ivory-100: 38 31 21;
+    --ivory-200: 66 54 39;
+    --paper: 30 24 16;
+    --fg: 243 230 214;
+    --slate2-400: 160 144 125;
+    --slate2-500: 194 177 156;
+    --slate2-700: 221 207 188;
+    --accent: 235 180 138;
+    --gold-600: 232 191 140;
+    --okfg: 103 207 156;
+    --warnfg: 236 176 96;
+    --badfg: 246 150 142;
+    --glow: #2a1d12;
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ivory text-fg font-sans antialiased;
+    background-image: radial-gradient(1200px 600px at 80% -10%, var(--glow) 0%, transparent 60%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+  ::selection {
+    background: #e8bf8c;
+    color: #1e1a10;
+  }
+  .dark input,
+  .dark select,
+  .dark textarea {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[.97] disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0;
+  }
+  .btn-wine {
+    @apply btn bg-wine-600 text-white hover:bg-wine-700 hover:shadow-wine;
+  }
+  .btn-dark {
+    @apply btn bg-ink-900 text-white hover:bg-wine-600 hover:shadow-wine dark:bg-cream dark:text-ink-900 dark:hover:bg-wine-600 dark:hover:text-white;
+  }
+  .btn-sand {
+    @apply btn bg-gold-400 text-ink-900 hover:bg-gold-300 hover:shadow-lift;
+  }
+  .btn-ghost {
+    @apply btn border border-ivory-200 bg-paper text-fg hover:border-wine-600 hover:bg-wine-600/10 hover:text-accent;
+  }
+  .btn-danger {
+    @apply btn bg-bad text-white hover:bg-red-800;
+  }
+  .btn-nav {
+    @apply relative overflow-hidden;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s,
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .btn-nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(-130%);
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+    transition: transform 0.7s ease;
+  }
+  .btn-nav:hover {
+    transform: translateY(-3px);
+  }
+  .btn-nav:hover::after {
+    transform: translateX(130%);
+  }
+  .btn-nav:hover .arrow {
+    transform: translateX(5px);
+  }
+  .arrow {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .icon-btn {
+    @apply grid h-10 w-10 place-items-center rounded-full border border-ivory-200 bg-paper text-fg transition duration-200 hover:-translate-y-0.5 hover:border-wine-600 hover:bg-wine-600 hover:text-white hover:shadow-wine;
+  }
+  .link-u {
+    @apply relative inline-block font-semibold transition-colors hover:text-accent;
+  }
+  .link-u::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300;
+  }
+  .link-u:hover::after {
+    @apply scale-x-100;
+  }
+  .input {
+    @apply w-full rounded-xl border text-fg border-ivory-200 bg-paper px-4 py-3 text-sm outline-none transition placeholder:text-slate2-400 hover:border-gold-500 focus:border-wine-600 focus:ring-4 focus:ring-wine-600/15;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate2-500;
+  }
+  .card {
+    @apply rounded-xl2 bg-paper shadow-soft dark:ring-1 dark:ring-white/5;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-ivory-100 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent;
+  }
+  .map-tiles .leaflet-tile-pane {
+    filter: sepia(0.35) saturate(0.85) hue-rotate(-8deg) brightness(1.02);
+  }
+  .dark .map-tiles .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) sepia(0.35) saturate(0.7) brightness(0.85) contrast(0.9);
+  }
+  .dark .map-tiles {
+    background: #1b1710;
+  }
+  .dark .leaflet-bar a,
+  .dark .leaflet-bar a:hover {
+    background: #1e1810;
+    color: #f3e6d6;
+    border-color: #42362a;
+  }
+  .dark .leaflet-bar a:hover {
+    background: #2e2417;
+  }
+  .dark .leaflet-control-attribution {
+    background: rgba(30, 24, 16, 0.85);
+    color: #c2b19c;
+  }
+  .dark .leaflet-control-attribution a {
+    color: #ebb48a;
+  }
+}
