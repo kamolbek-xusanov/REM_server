@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useT } from '../i18n'
 import { useCategories, useDebounced, useRates } from '../hooks'
 import { useCurrency } from '../store/currency'
@@ -35,6 +35,7 @@ export default function Properties() {
   const cur = useCurrency((s) => s.cur)
   const rates = useRates()
   const get = (k) => sp.get(k) || ''
+  const [moreOpen, setMoreOpen] = useState(() => ['minArea', 'maxArea', 'rooms', 'bathrooms'].some((k) => sp.get(k)))
   const set = (patch) => {
     const n = new URLSearchParams(sp)
     Object.entries(patch).forEach(([k, v]) => (v === '' || v == null ? n.delete(k) : n.set(k, v)))
@@ -85,7 +86,7 @@ export default function Properties() {
   const priceCode = urlCur || cur
 
   const filters = (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div>
         <span className="label">{t('l.type')}</span>
         <div className="relative flex rounded-xl bg-ivory-100 p-1">
@@ -169,53 +170,66 @@ export default function Properties() {
           />
         </div>
       </div>
-      <div>
-        <span className="label">
-          {t('d.area')} · {t('c.sqm')}
-        </span>
-        <div className="grid grid-cols-2 gap-3">
-          <input
-            type="number"
-            min="0"
-            aria-label={t('l.from')}
-            placeholder={t('l.from')}
-            className="input"
-            value={draft.minArea}
-            onChange={(e) => setDraft({ ...draft, minArea: e.target.value })}
-          />
-          <input
-            type="number"
-            min="0"
-            aria-label={t('l.to')}
-            placeholder={t('l.to')}
-            className="input"
-            value={draft.maxArea}
-            onChange={(e) => setDraft({ ...draft, maxArea: e.target.value })}
-          />
+      <button
+        type="button"
+        onClick={() => setMoreOpen(!moreOpen)}
+        aria-expanded={moreOpen}
+        className="flex w-full items-center justify-between px-1 text-sm font-semibold text-slate2-700 transition hover:text-accent"
+      >
+        {t('l.more')}
+        <ChevronDown size={16} className={`transition ${moreOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {moreOpen && (
+        <div className="space-y-3">
+          <div>
+            <span className="label">
+              {t('d.area')} · {t('c.sqm')}
+            </span>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                min="0"
+                aria-label={t('l.from')}
+                placeholder={t('l.from')}
+                className="input"
+                value={draft.minArea}
+                onChange={(e) => setDraft({ ...draft, minArea: e.target.value })}
+              />
+              <input
+                type="number"
+                min="0"
+                aria-label={t('l.to')}
+                placeholder={t('l.to')}
+                className="input"
+                value={draft.maxArea}
+                onChange={(e) => setDraft({ ...draft, maxArea: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('l.rooms')}>
+              <select className="input" value={get('rooms')} onChange={(e) => set({ rooms: e.target.value })}>
+                <option value="">{t('c.any')}</option>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('p.baths')}>
+              <select className="input" value={get('bathrooms')} onChange={(e) => set({ bathrooms: e.target.value })}>
+                <option value="">{t('c.any')}</option>
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t('l.rooms')}>
-          <select className="input" value={get('rooms')} onChange={(e) => set({ rooms: e.target.value })}>
-            <option value="">{t('c.any')}</option>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t('p.baths')}>
-          <select className="input" value={get('bathrooms')} onChange={(e) => set({ bathrooms: e.target.value })}>
-            <option value="">{t('c.any')}</option>
-            {[1, 2, 3, 4].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+      )}
       <button className="btn-ghost w-full" onClick={reset} disabled={!active}>
         <X size={16} />
         {t('l.reset')}
@@ -258,7 +272,7 @@ export default function Properties() {
         </div>
       </div>
       <div className="grid gap-8 xl:grid-cols-[300px_1fr]">
-        <aside className={`${open ? 'block' : 'hidden'} card h-fit p-5 xl:sticky xl:top-24 xl:block`}>{filters}</aside>
+        <aside className={`${open ? 'block' : 'hidden'} card filter-scroll h-fit p-4 [&_.input]:py-2.5 xl:sticky xl:top-20 xl:block xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto`}>{filters}</aside>
         <div className="min-w-0">
           {q.isError ? (
             <ErrorState error={q.error} onRetry={q.refetch} />

@@ -14,6 +14,18 @@ setUnauthorizedHandler(() => {
   qc.clear()
 })
 document.documentElement.lang = useLang.getState().lang
+
+let scrollTimer
+window.addEventListener(
+  'scroll',
+  () => {
+    document.documentElement.classList.add('is-scrolling')
+    clearTimeout(scrollTimer)
+    scrollTimer = setTimeout(() => document.documentElement.classList.remove('is-scrolling'), 120)
+  },
+  { passive: true },
+)
+
 useAuth.getState().bootstrap()
 
 createRoot(document.getElementById('root')).render(

@@ -3,6 +3,14 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+            fontSize: {
+        xl: ['clamp(1.0625rem, 0.95rem + 0.6vw, 1.25rem)', { lineHeight: '1.5' }],
+        '2xl': ['clamp(1.25rem, 1.05rem + 0.9vw, 1.5rem)', { lineHeight: '1.25' }],
+        '3xl': ['clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem)', { lineHeight: '1.2' }],
+        '4xl': ['clamp(1.75rem, 1.3rem + 2vw, 2.25rem)', { lineHeight: '1.15' }],
+        '5xl': ['clamp(2rem, 1.4rem + 2.8vw, 3rem)', { lineHeight: '1.1' }],
+        '6xl': ['clamp(2.25rem, 1.5rem + 3.6vw, 3.75rem)', { lineHeight: '1.05' }],
+      },
       fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'], serif: ['"Cormorant Garamond"', 'Georgia', 'serif'] },
       colors: {
         ink: { 950: '#120E08', 900: '#1E1A10', 800: '#2A2417', 700: '#3B3322', 600: '#554A36' },

@@ -345,4 +345,6 @@ export default {
   'p.optional': ['ixtiyoriy', 'optional', 'необязательно'],
   'theme.dark': ["Qorong'i rejim", 'Switch to dark mode', 'Тёмная тема'],
   'theme.light': ["Yorug' rejim", 'Switch to light mode', 'Светлая тема'],
+  'c.back': ['Orqaga', 'Back', 'Назад'],
+    'l.more': ["Qo'shimcha filtrlar", 'More filters', 'Ещё фильтры'],
 }

@@ -11,7 +11,6 @@ import { authService } from '../services'
 import { parseError } from '../lib/api'
 import { Field, Spinner, toast, useErrMsg } from '../components/ui'
 import { Logo, VillaArt } from '../components/art'
-import Switchers from '../components/Switchers'
 
 function AuthShell({ title, sub, children, foot }) {
   const t = useT()
@@ -28,9 +27,7 @@ function AuthShell({ title, sub, children, foot }) {
         </p>
       </div>
       <div className="relative grid place-items-center px-4 py-10">
-        <div className="absolute right-4 top-4">
-          <Switchers />
-        </div>
+       
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}

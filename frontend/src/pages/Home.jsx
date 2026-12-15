@@ -27,18 +27,18 @@ const CITY_KIND = { Samarqand: 'dome', Toshkent: 'skyline', Buxoro: 'tower' }
 function Hero() {
   const t = useT()
   return (
-    <section className="relative isolate flex min-h-[360px] items-end overflow-hidden rounded-3xl bg-ink-900 shadow-lift sm:min-h-[480px]">
+    <section className="relative isolate flex min-h-[250px] items-end overflow-hidden rounded-2xl bg-ink-900 shadow-lift sm:min-h-[480px] sm:rounded-3xl">
       <VillaArt priority className="absolute inset-0 -z-10 h-full w-full" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/85 via-ink-950/10 to-transparent sm:hidden" />
       <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-ink-950/80 via-ink-950/25 to-transparent sm:block" />
-      <div className="p-6 sm:p-10">
+      <div className="p-4 sm:p-10">
         <span className="inline-block rounded-md bg-wine-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[.18em] text-white">
           {t('h.badge')}
         </span>
-        <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.05] text-white sm:text-6xl">
+        <h1 className="mt-2 max-w-xl text-4xl font-semibold leading-[1.05] text-white sm:mt-4 sm:text-6xl">
           {t('h.t1')} <span className="text-gold-300">{t('h.t2')}</span>
         </h1>
-        <p className="mt-4 max-w-md text-base text-cream/90">{t('h.sub')}</p>
+        <p className="mt-2 max-w-md text-sm text-cream/90 sm:mt-4 sm:text-base">{t('h.sub')}</p>
       </div>
     </section>
   )
@@ -153,18 +153,18 @@ function Featured({ items }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45 }}
-          className="relative grid min-h-[300px] md:grid-cols-[1.05fr_1fr]"
+          className="relative grid min-h-[230px] md:min-h-[300px] md:grid-cols-[1.05fr_1fr]"
         >
-          <div className="relative z-10 flex flex-col justify-center gap-3 p-6 pb-16 sm:p-10">
+          <div className="relative z-10 flex flex-col justify-center gap-2 p-4 pb-14 sm:gap-3 sm:p-10 sm:pb-16">
             <span className="w-fit rounded-md bg-wine-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[.18em] text-white">
               {t('home.featuredBadge')}
             </span>
-            <h2 className="text-4xl font-semibold leading-tight sm:text-5xl">{p.title}</h2>
-            <p className="flex items-center gap-2 font-serif text-xl text-cream/90">
+            <h2 className="text-3xl font-semibold leading-tight sm:text-5xl">{p.title}</h2>
+            <p className="flex items-center gap-2 font-serif text-base text-cream/90 sm:text-xl">
               <MapPin size={18} className="shrink-0 text-gold-400" />
               {cityName(p.city, t)}, {p.address}
             </p>
-            <p className="font-serif text-4xl font-bold text-gold-300">{fmt(p)}</p>
+            <p className="font-serif text-3xl font-bold text-gold-300 sm:text-4xl">{fmt(p)}</p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-cream/90">
               {p.rooms > 0 && (
                 <span className="flex items-center gap-1.5">
@@ -183,7 +183,7 @@ function Featured({ items }) {
                 {p.area} {t('c.sqm')}
               </span>
             </div>
-            <Link to={`/properties/${p.id}`} className="btn-sand btn-nav mt-2 w-fit !rounded-full !py-3">
+            <Link to={`/properties/${p.id}`} className="btn-sand btn-nav mt-1 w-fit !rounded-full !py-2 text-sm sm:mt-2 sm:!py-3 sm:text-base">
               {t('home.viewProp')}
               <span className="grid h-7 w-7 place-items-center rounded-full bg-wine-600 text-white">
                 <ArrowRight size={15} className="arrow" />
@@ -238,7 +238,7 @@ export default function Home() {
   })
   const items = list.data?.items || []
   return (
-    <Page className="space-y-10 px-4 py-6 sm:px-6 lg:px-8">
+    <Page className="space-y-6 px-4 py-4 sm:space-y-10 sm:px-6 sm:py-6 lg:px-8">
       <div className={wide ? 'grid gap-6 xl:grid-cols-[1fr_400px]' : ''}>
         <Hero />
         {wide && <ExploreLocation />}
@@ -288,7 +288,7 @@ export default function Home() {
         <section className="relative isolate overflow-hidden rounded-3xl bg-ink-900 p-8 text-center text-cream sm:p-12">
           <VillaArt className="absolute inset-0 -z-10 h-full w-full opacity-30" tone={2} />
           <div className="absolute inset-0 -z-10 bg-ink-950/55" />
-          <h2 className="mx-auto max-w-xl text-4xl font-semibold sm:text-5xl">{t('h.ctaT')}</h2>
+          <h2 className="mx-auto max-w-xl text-3xl font-semibold sm:text-5xl">{t('h.ctaT')}</h2>
           <p className="mx-auto mt-3 max-w-lg text-cream/90">{t('h.ctaD')}</p>
           <Link to="/dashboard/properties/new" className="btn-sand btn-nav mt-6 !rounded-full !px-8 !py-3.5">
             {t('nav.add')}

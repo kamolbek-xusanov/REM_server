@@ -27,6 +27,7 @@ import { useMoney } from '../hooks'
 import { useCurrency } from '../store/currency'
 import { Empty, ErrorState, Field, FullSpinner, Page, Reveal, Spinner, toast, useErrMsg } from '../components/ui'
 import PropertyCard, { FavButton, NoPhoto } from '../components/PropertyCard'
+import BackButton from '../components/BackButton'
 import { PropertyMap } from '../components/MapView'
 import { Avatar } from '../components/ui'
 
@@ -231,19 +232,22 @@ export default function PropertyDetails() {
   ]
   const related = (sim.data?.items || []).filter((x) => x.id !== p.id).slice(0, 4)
   return (
-    <Page className="container-x py-8">
+        <Page className="container-x py-4 sm:py-8">
+      <div className="mb-4">
+        <BackButton />
+      </div>
       {p.status !== 'APPROVED' && (
-        <div className="mb-6 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm font-medium text-warnfg">
+        <div className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm font-medium text-warnfg">
           {t('d.notApproved', { s: t('st.' + p.status) })}
         </div>
       )}
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_380px]">
         <div className="contents min-w-0 lg:block lg:space-y-8">
           <div className="order-first min-w-0 lg:order-none">
             <Gallery images={sortedImages(p)} title={p.title} />
           </div>
-          <div className="card p-6">
-            <h2 className="mb-4 text-2xl font-bold">{t('d.specs')}</h2>
+          <div className="card p-4 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold sm:mb-4 sm:text-2xl">{t('d.specs')}</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {specs.map(([I, l, v]) => (
                 <div key={l} className="flex items-center gap-3">
@@ -268,14 +272,14 @@ export default function PropertyDetails() {
               ))}
             </div>
           </div>
-          <div className="card p-6">
-            <h2 className="mb-3 text-2xl font-bold">{t('d.desc')}</h2>
+          <div className="card p-4 sm:p-6">
+            <h2 className="mb-2 text-xl font-bold sm:mb-3 sm:text-2xl">{t('d.desc')}</h2>
             <p className="whitespace-pre-line leading-relaxed text-slate2-700">{p.description}</p>
           </div>
           {p.latitude != null && p.longitude != null && (
-            <div className="card p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-2xl font-bold">{t('d.location')}</h2>
+            <div className="card p-4 sm:p-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+                <h2 className="text-xl font-bold sm:text-2xl">{t('d.location')}</h2>
                 <a
                   href={`https://www.google.com/maps?q=${p.latitude},${p.longitude}`}
                   target="_blank"
@@ -286,23 +290,23 @@ export default function PropertyDetails() {
                   <ExternalLink size={14} />
                 </a>
               </div>
-              <div className="h-72 overflow-hidden rounded-xl">
+              <div className="h-56 overflow-hidden rounded-xl sm:h-72">
                 <PropertyMap items={[p]} selectedId={p.id} className="h-full w-full" />
               </div>
             </div>
           )}
         </div>
         <aside className="order-first lg:sticky lg:top-24 lg:order-none lg:h-fit">
-          <div className="card space-y-5 p-6">
+          <div className="card space-y-4 p-4 sm:space-y-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-serif text-4xl font-bold leading-none text-accent">{fmt(p)}</p>
+                <p className="font-serif text-3xl font-bold leading-none sm:text-4xl text-accent">{fmt(p)}</p>
                 {p.currency !== cur && (
                   <p className="mt-1 text-xs font-semibold text-slate2-500">
                     {t('d.original')}: {fmt(p, { cur: p.currency })}
                   </p>
                 )}
-                <h1 className="mt-2 text-3xl font-bold leading-tight">{p.title}</h1>
+                <h1 className="mt-2 text-xl font-bold leading-tight sm:text-3xl">{p.title}</h1>
                 <p className="mt-2 flex items-start gap-1.5 text-sm text-slate2-500">
                   <MapPin size={15} className="mt-0.5 shrink-0" />
                   {cityName(p.city, t)}, {p.address}
@@ -310,7 +314,7 @@ export default function PropertyDetails() {
               </div>
               {p.status === 'APPROVED' && <FavButton id={p.id} className="!bg-ivory-100 shrink-0" />}
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-ivory-100 p-4">
+            <div className="flex items-center gap-3 rounded-xl bg-ivory-100 p-3 sm:p-4">
               <Avatar user={p.owner} size={46} />
               <div className="min-w-0">
                 <p className="text-xs text-slate2-500">{t('d.owner')}</p>
@@ -329,9 +333,9 @@ export default function PropertyDetails() {
         </aside>
       </div>
       {related.length > 0 && (
-        <section className="mt-16">
+        <section className="mt-10 sm:mt-16">
           <Reveal>
-            <h2 className="mb-6 text-3xl font-bold">{t('d.similar')}</h2>
+            <h2 className="mb-4 text-2xl font-bold sm:mb-6 sm:text-3xl">{t('d.similar')}</h2>
           </Reveal>
           <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {related.map((x, i) => (

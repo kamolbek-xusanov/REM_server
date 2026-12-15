@@ -21,8 +21,7 @@ import {
 } from 'lucide-react'
 import { useT } from '../i18n'
 import { useAuth } from '../store/auth'
-import { useCategories, usePricePresets, useUnread } from '../hooks'
-import { CITIES, catName, cityName } from '../lib/format'
+import { useUnread } from '../hooks'
 import { Avatar, Menu } from './ui'
 import { Logo } from './art'
 import Switchers from './Switchers'
@@ -141,88 +140,6 @@ function useListFilters() {
   return [sp, patch]
 }
 
-function TopSearch() {
-  const t = useT()
-  const [sp, patch] = useListFilters()
-  const { data: cats = [] } = useCategories()
-  const presets = usePricePresets(sp.get('type') === 'RENT' ? 'RENT' : 'SALE')
-  const urlQ = sp.get('q') || ''
-  const [q, setQ] = useState(urlQ)
-  useEffect(() => setQ(urlQ), [urlQ])
-  const price =
-    presets.options.find((o) => {
-      const p = presets.toParams(o.value)
-      return (
-        String(p.minPrice ?? '') === (sp.get('minPrice') || '') &&
-        String(p.maxPrice ?? '') === (sp.get('maxPrice') || '') &&
-        (sp.get('priceCurrency') || presets.cur) === presets.cur
-      )
-    })?.value ?? ''
-  const sel =
-    'h-full max-w-36 cursor-pointer truncate rounded-full bg-transparent px-3 text-sm font-semibold outline-none transition hover:bg-ivory-100 focus:bg-ivory-100'
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        patch({ q: q.trim() })
-      }}
-      role="search"
-      className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full border border-ivory-200 bg-paper pl-4 pr-1.5 shadow-soft transition focus-within:border-wine-600 focus-within:ring-4 focus-within:ring-wine-600/15 lg:max-w-3xl"
-    >
-      <Search size={18} className="shrink-0 text-slate2-500" />
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t('top.searchPh')}
-        aria-label={t('c.search')}
-        className="min-w-0 flex-1 bg-transparent px-2 text-sm font-medium outline-none placeholder:text-slate2-400"
-      />
-      <select
-        aria-label={t('h.city')}
-        value={sp.get('city') || ''}
-        onChange={(e) => patch({ city: e.target.value })}
-        className={`${sel} hidden xl:block`}
-      >
-        <option value="">{t('top.anyCity')}</option>
-        {CITIES.map((c) => (
-          <option key={c} value={c}>
-            {cityName(c, t)}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={t('h.cat')}
-        value={sp.get('category') || ''}
-        onChange={(e) => patch({ category: e.target.value })}
-        className={`${sel} hidden xl:block`}
-      >
-        <option value="">{t('top.anyType')}</option>
-        {cats.map((c) => (
-          <option key={c.id} value={c.slug}>
-            {catName(c, t)}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={t('h.maxPrice')}
-        value={price}
-        onChange={(e) => patch({ minPrice: '', maxPrice: '', priceCurrency: '', ...presets.toParams(e.target.value) })}
-        className={`${sel} hidden 2xl:block`}
-      >
-        <option value="">{t('top.anyPrice')}</option>
-        {presets.options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <button aria-label={t('c.search')} className="btn-dark btn-nav !h-9 !w-9 shrink-0 !rounded-full !p-0">
-        <ArrowRight size={17} className="arrow" />
-      </button>
-    </form>
-  )
-}
-
 function Topbar({ onMenu }) {
   const onList = useLocation().pathname === '/properties'
   const t = useT()
@@ -230,7 +147,7 @@ function Topbar({ onMenu }) {
   const unread = useUnread()
   const nav = useNavigate()
   return (
-    <header className="sticky top-0 z-30 border-b border-ivory-200/70 bg-ivory/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-ivory-200/70 bg-ivory/95">
       <div className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6 lg:px-8">
         <button onClick={onMenu} aria-label={t('top.menu')} className="icon-btn lg:hidden">
           <MenuIcon size={19} />
@@ -238,14 +155,7 @@ function Topbar({ onMenu }) {
         <Link to="/" className="shrink-0 lg:hidden" aria-label="Home">
           <Logo variant="mark" chip width={44} />
         </Link>
-        <p className="hidden shrink-0 border-r border-ivory-200 pr-5 font-serif text-lg font-semibold text-slate2-700 2xl:block">
-          {t('top.tag')}
-        </p>
-        {onList && (
-          <div className="hidden min-w-0 flex-1 md:flex">
-            <TopSearch />
-          </div>
-        )}
+        <p className="hidden shrink-0 font-serif text-lg font-semibold text-slate2-700 2xl:block">{t('top.tag')}</p>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <Switchers className="max-[480px]:hidden" />
