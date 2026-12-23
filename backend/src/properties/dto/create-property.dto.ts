@@ -1,25 +1,46 @@
 import { ListingType } from '@prisma/client'
 import { Transform, Type } from 'class-transformer'
-import { IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Max, Min } from 'class-validator'
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator'
 import { CURRENCIES } from '../../currency/currency.service.js'
+import { Trim } from '../../common/decorators/trim/trim.decorator.js'
 
 const toNullableNumber = ({ value }: { value: unknown }) => (value === null || value === '' ? null : Number(value))
 
 export class CreatePropertyDto {
+  @Trim()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   title: string
 
+  @Trim()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(5000)
   description: string
 
+  @Trim()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(300)
   address: string
 
+  @Trim()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(100)
   city: string
 
   @Type(() => Number)

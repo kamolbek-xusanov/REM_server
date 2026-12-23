@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module.js'
 import { CurrencyModule } from './currency/currency.module.js'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { join } from 'path'
+import { setUploadHeaders } from './common/upload/upload-headers.js'
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { join } from 'path'
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
       serveStaticOptions: {
-        setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
+        setHeaders: setUploadHeaders,
       },
     }),
   ],

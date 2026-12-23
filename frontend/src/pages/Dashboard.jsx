@@ -27,6 +27,7 @@ import { useAuth } from '../store/auth'
 import { useFavorites, useMoney, useUnread } from '../hooks'
 import { authService, inquiryService, propertyService } from '../services'
 import { imageUrl, onImgError } from '../lib/api'
+import { telHref } from '../lib/safe-url'
 import { cityName, fmtDate, sortedImages } from '../lib/format'
 import {
   Avatar,
@@ -328,7 +329,7 @@ function Messages() {
               {tab === 'received' ? (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {(i.phone || i.sender.phone) && (
-                    <a href={`tel:${i.phone || i.sender.phone}`} className="btn-dark !py-2">
+                    <a href={telHref(i.phone || i.sender.phone) || undefined} className="btn-dark !py-2">
                       <Phone size={15} />
                       {i.phone || i.sender.phone}
                     </a>

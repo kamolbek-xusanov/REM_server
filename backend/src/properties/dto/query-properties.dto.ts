@@ -12,10 +12,12 @@ export class QueryPropertiesDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   city?: string
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   category?: string
 
   @IsOptional()

@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common'
 import { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface.js'
 import { mkdirSync } from 'fs'
 import { diskStorage } from 'multer'
-import { extname } from 'path'
+import { uploadFilename } from '../common/upload/image-types.js'
 
 const UPLOAD_DIR = './uploads'
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp']
@@ -13,8 +13,7 @@ export const multerOptions: MulterOptions = {
   storage: diskStorage({
     destination: UPLOAD_DIR,
     filename: (req, file, cb) => {
-      const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`
-      cb(null, `${unique}${extname(file.originalname).toLowerCase()}`)
+      cb(null, uploadFilename(file.mimetype))
     },
   }),
 

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { safeImageUrl } from './safe-url'
 
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
 const TOKEN_KEY = 'uytop.token'
@@ -17,7 +18,7 @@ api.interceptors.request.use((cfg) => {
   return cfg
 })
 
-let onUnauthorized = () => {}
+let onUnauthorized = () => { }
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn
 }
@@ -37,7 +38,7 @@ export function parseError(err) {
   return { status, messages, network: !err.response }
 }
 
-export const imageUrl = (u) => (!u ? '' : /^https?:/.test(u) ? u : `${API_URL}${u}`)
+export const imageUrl = (u) => safeImageUrl(u, API_URL)
 export const toNumber = (v) => Number(v)
 
 export const onImgError = (e) => {

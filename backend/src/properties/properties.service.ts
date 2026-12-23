@@ -182,6 +182,10 @@ export class PropertiesService {
         throw new ForbiddenException('You can only add images to your own property')
       }
 
+      if (property.status !== 'PENDING') {
+        await this.prisma.property.update({ where: { id: propertyId }, data: { status: 'PENDING' } })
+      }
+
       const last = await this.prisma.propertyImage.findFirst({
         where: { propertyId },
         orderBy: { sortOrder: 'desc' },
@@ -226,9 +230,11 @@ export class PropertiesService {
       updatePropertyDto.bathrooms ?? property.bathrooms,
     )
 
+    const changed = this.hasChanges(property, updatePropertyDto)
+
     return this.prisma.property.update({
       where: { id },
-      data: updatePropertyDto,
+      data: changed ? Object.assign({}, updatePropertyDto, { status: 'PENDING' as const }) : updatePropertyDto,
       include: CARD_INCLUDE,
     })
   }
@@ -386,6 +392,11 @@ export class PropertiesService {
     }
 
     return where
+  }
+
+  private hasChanges(current: object, changes: object) {
+    const stored = current as Record<string, unknown>
+    return Object.entries(changes).some(([key, value]) => value !== undefined && String(stored[key]) !== String(value))
   }
 
   private assertRoomsFilled(categorySlug: string, rooms: number, bathrooms: number) {

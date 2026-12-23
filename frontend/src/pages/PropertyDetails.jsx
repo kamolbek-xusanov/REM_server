@@ -21,6 +21,7 @@ import {
 import { useT, useLang } from '../i18n'
 import { useAuth } from '../store/auth'
 import { parseError, imageUrl, onImgError } from '../lib/api'
+import { telHref } from '../lib/safe-url'
 import { inquiryService, propertyService } from '../services'
 import { catName, cityName, fmtDate, sortedImages } from '../lib/format'
 import { useMoney } from '../hooks'
@@ -232,7 +233,7 @@ export default function PropertyDetails() {
   ]
   const related = (sim.data?.items || []).filter((x) => x.id !== p.id).slice(0, 4)
   return (
-        <Page className="container-x py-4 sm:py-8">
+    <Page className="container-x py-4 sm:py-8">
       <div className="mb-4">
         <BackButton />
       </div>
@@ -320,7 +321,10 @@ export default function PropertyDetails() {
                 <p className="text-xs text-slate2-500">{t('d.owner')}</p>
                 <p className="truncate font-bold">{p.owner.fullName}</p>
                 {p.owner.phone && (
-                  <a href={`tel:${p.owner.phone}`} className="link-u mt-0.5 flex items-center gap-2 text-sm">
+                  <a
+                    href={telHref(p.owner.phone) || undefined}
+                    className="link-u mt-0.5 flex items-center gap-2 text-sm"
+                  >
                     <Phone size={15} />
                     {p.owner.phone}
                   </a>
