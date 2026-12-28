@@ -20,7 +20,7 @@ export function buildCsp({ apiOrigin, scriptHashes }) {
     'script-src': ["'self'", ...scriptHashes],
     'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
     'font-src': ["'self'", 'https://fonts.gstatic.com'],
-    'img-src': ["'self'", 'data:', 'blob:', apiOrigin, 'https://tile.openstreetmap.org'],
+    'img-src': ["'self'", 'data:', 'blob:', apiOrigin, 'https://*.supabase.co', 'https://tile.openstreetmap.org'],
     'connect-src': ["'self'", apiOrigin, 'https://nominatim.openstreetmap.org'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

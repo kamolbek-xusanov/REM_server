@@ -207,9 +207,9 @@ export default {
     'Выберите фото или перетащите сюда',
   ],
   'p.limits': [
-    'JPEG, PNG yoki WebP, har biri 5 MB gacha',
-    'JPEG, PNG or WebP, up to 5 MB each',
-    'JPEG, PNG или WebP, до 5 МБ каждое',
+    'JPEG, PNG yoki WebP, har biri 5 MB gacha, 10 tagacha rasm',
+    'JPEG, PNG or WebP, up to 5 MB each, 10 photos at most',
+    'JPEG, PNG или WebP, до 5 МБ каждое, не больше 10 фото',
   ],
   'p.note': [
     "E'lon admin tasdiqlagandan so'ng ommaga ko'rinadi.",
@@ -224,6 +224,11 @@ export default {
     'Не удалось загрузить фото: {n}',
   ],
   'p.bigFile': ['Fayl 5 MB dan katta', 'File is larger than 5 MB', 'Файл больше 5 МБ'],
+  'p.tooMany': [
+    "Bitta e'longa ko'pi bilan {n} ta rasm",
+    'At most {n} photos per listing',
+    'Не больше {n} фото в объявлении',
+  ],
   'p.badType': ['Faqat JPEG, PNG yoki WebP', 'Only JPEG, PNG or WebP', 'Только JPEG, PNG или WebP'],
   'p.imgDel': ["Rasm o'chirildi", 'Photo removed', 'Фото удалено'],
   'm.title': ['Admin paneli', 'Admin panel', 'Админ-панель'],

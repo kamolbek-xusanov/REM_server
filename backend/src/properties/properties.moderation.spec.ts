@@ -1,10 +1,8 @@
-import { ForbiddenException } from '@nestjs/common'
-import { mkdtempSync, rmSync, writeFileSync } from 'fs'
-import { tmpdir } from 'os'
-import { join } from 'path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { BadRequestException, ForbiddenException } from '@nestjs/common'
+import sharp from 'sharp'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CurrencyService } from '../currency/currency.service.js'
-import { PropertiesService } from './properties.service.js'
+import { MAX_IMAGES, PropertiesService } from './properties.service.js'
 
 const decimal = (value: string) => ({ toString: () => value })
 
@@ -32,10 +30,15 @@ const build = () => {
   const prisma = {
     category: { findUnique: vi.fn().mockResolvedValue({ id: 1, slug: 'kvartira' }) },
     property: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({ id: 5 }) },
-    propertyImage: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({ id: 9 }) },
+    propertyImage: {
+      count: vi.fn().mockResolvedValue(0),
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue({ id: 9 }),
+    },
   }
-  const service = new PropertiesService(prisma as never, new CurrencyService())
-  return { prisma, service }
+  const storage = { save: vi.fn().mockResolvedValue('https://storage/new.webp'), remove: vi.fn() }
+  const service = new PropertiesService(prisma as never, new CurrencyService(), storage as never)
+  return { prisma, service, storage }
 }
 
 const savedData = (prisma: ReturnType<typeof build>['prisma']) => prisma.property.update.mock.calls[0][0].data
@@ -106,21 +109,15 @@ describe('PropertiesService.update re-moderation', () => {
 })
 
 describe('PropertiesService.addImage re-moderation', () => {
-  let dir: string
+  let buffer: Buffer
   let ctx: ReturnType<typeof build>
 
-  const file = () => {
-    const path = join(dir, `${Math.random()}.jpg`)
-    writeFileSync(path, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]))
-    return { path, filename: 'photo.jpg' } as never
-  }
+  const file = () => ({ buffer }) as never
 
-  beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'uytop-moderation-'))
-  })
-
-  afterAll(() => {
-    rmSync(dir, { recursive: true, force: true })
+  beforeAll(async () => {
+    buffer = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'red' } })
+      .jpeg()
+      .toBuffer()
   })
 
   beforeEach(() => {
@@ -149,5 +146,28 @@ describe('PropertiesService.addImage re-moderation', () => {
     await expect(ctx.service.addImage(5, 7, file())).rejects.toBeInstanceOf(ForbiddenException)
     expect(ctx.prisma.property.update).not.toHaveBeenCalled()
     expect(ctx.prisma.propertyImage.create).not.toHaveBeenCalled()
+  })
+
+  it('stores the address that the storage returned', async () => {
+    ctx.prisma.property.findUnique.mockResolvedValue(stored())
+    await ctx.service.addImage(5, 7, file())
+    expect(ctx.storage.save).toHaveBeenCalledWith('properties', expect.any(Buffer))
+    expect(ctx.prisma.propertyImage.create).toHaveBeenCalledWith({
+      data: { url: 'https://storage/new.webp', propertyId: 5, sortOrder: 0 },
+    })
+  })
+
+  it('refuses one photo too many before storing it', async () => {
+    ctx.prisma.property.findUnique.mockResolvedValue(stored())
+    ctx.prisma.propertyImage.count.mockResolvedValue(MAX_IMAGES)
+    await expect(ctx.service.addImage(5, 7, file())).rejects.toBeInstanceOf(BadRequestException)
+    expect(ctx.storage.save).not.toHaveBeenCalled()
+  })
+
+  it('removes the stored photo again when the database fails', async () => {
+    ctx.prisma.property.findUnique.mockResolvedValue(stored())
+    ctx.prisma.propertyImage.create.mockRejectedValue(new Error('db down'))
+    await expect(ctx.service.addImage(5, 7, file())).rejects.toThrow('db down')
+    expect(ctx.storage.remove).toHaveBeenCalledWith('https://storage/new.webp')
   })
 })

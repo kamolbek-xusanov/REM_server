@@ -27,7 +27,7 @@ const build = () => {
   }
   const currency = new CurrencyService()
   vi.spyOn(currency, 'getRates').mockResolvedValue({ base: 'UZS', rates, updatedAt: new Date(), source: 'fallback' })
-  const service = new PropertiesService(prisma as never, currency)
+  const service = new PropertiesService(prisma as never, currency, {} as never)
   return { prisma, service, internals: service as unknown as Internals }
 }
 

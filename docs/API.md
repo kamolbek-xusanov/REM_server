@@ -42,7 +42,7 @@ Xatolar bir xil ko'rinishda qaytadi: `{ "statusCode": 400, "message": "...", "er
 | POST   | `/properties`                       | token         | Yangi e'lon (`PENDING` holatida yaratiladi)        |
 | PATCH  | `/properties/:id`                   | token (egasi) | E'lonni tahrirlash                                 |
 | DELETE | `/properties/:id`                   | token (egasi) | E'lonni va rasmlarini o'chirish                    |
-| POST   | `/properties/:id/images`            | token (egasi) | Rasm yuklash, `multipart/form-data`, maydon `file` (5 MB gacha) |
+| POST   | `/properties/:id/images`            | token (egasi) | Rasm yuklash, `multipart/form-data`, maydon `file` (5 MB gacha, e'longa 10 tagacha) |
 | DELETE | `/properties/:id/images/:imageId`   | token (egasi) | Rasmni o'chirish                                   |
 
 ### Qidiruv parametrlari (`GET /properties`, `GET /properties/map`)

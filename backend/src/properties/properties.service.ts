@@ -5,16 +5,16 @@ import { PrismaService } from '../prisma/prisma.service.js'
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto/pagination-query.dto.js'
 import { Prisma } from '@prisma/client'
 import { QueryPropertiesDto } from './dto/query-properties.dto.js'
-import { unlink } from 'fs/promises'
-import { join } from 'path'
 import { CURRENCIES, CurrencyService, Rates } from '../currency/currency.service.js'
 import { cityVariants, searchTerms } from './search-terms.js'
-import { isRealImage } from '../common/upload/verify-image.js'
+import { processImage, PROPERTY_IMAGE_SIZE } from '../common/upload/process-image.js'
+import { ImageStorage } from '../storage/image-storage.js'
 
 export type AuthUser = { id: number; role: string } | undefined
 
 const CARD_INCLUDE = { images: true, category: true } satisfies Prisma.PropertyInclude
 const MAP_LIMIT = 300
+export const MAX_IMAGES = 10
 const LAND_SLUG = 'yer'
 
 @Injectable()
@@ -22,6 +22,7 @@ export class PropertiesService {
   constructor(
     private prisma: PrismaService,
     private currency: CurrencyService,
+    private storage: ImageStorage,
   ) {}
 
   async create(userId: number, createPropertyDto: CreatePropertyDto) {
@@ -166,22 +167,25 @@ export class PropertiesService {
       throw new BadRequestException('Image file is required')
     }
 
+    const property = await this.prisma.property.findUnique({
+      where: { id: propertyId },
+    })
+    if (!property) {
+      throw new NotFoundException('Property not found')
+    }
+
+    if (property.ownerId !== userId) {
+      throw new ForbiddenException('You can only add images to your own property')
+    }
+
+    const count = await this.prisma.propertyImage.count({ where: { propertyId } })
+    if (count >= MAX_IMAGES) {
+      throw new BadRequestException(`A listing can have at most ${MAX_IMAGES} images`)
+    }
+
+    const url = await this.storage.save('properties', await processImage(file.buffer, PROPERTY_IMAGE_SIZE))
+
     try {
-      if (!(await isRealImage(file.path))) {
-        throw new BadRequestException('File is not a valid image')
-      }
-
-      const property = await this.prisma.property.findUnique({
-        where: { id: propertyId },
-      })
-      if (!property) {
-        throw new NotFoundException('Property not found')
-      }
-
-      if (property.ownerId !== userId) {
-        throw new ForbiddenException('You can only add images to your own property')
-      }
-
       if (property.status !== 'PENDING') {
         await this.prisma.property.update({ where: { id: propertyId }, data: { status: 'PENDING' } })
       }
@@ -192,15 +196,9 @@ export class PropertiesService {
       })
       const sortOrder = last ? last.sortOrder + 1 : 0
 
-      return await this.prisma.propertyImage.create({
-        data: {
-          url: '/uploads/' + file.filename,
-          propertyId,
-          sortOrder,
-        },
-      })
+      return await this.prisma.propertyImage.create({ data: { url, propertyId, sortOrder } })
     } catch (error) {
-      await unlink(file.path).catch(() => {})
+      await this.storage.remove(url)
       throw error
     }
   }
@@ -254,7 +252,7 @@ export class PropertiesService {
     }
 
     await this.prisma.property.delete({ where: { id } })
-    await Promise.all(property.images.map((image) => this.removeFile(image.url)))
+    await Promise.all(property.images.map((image) => this.storage.remove(image.url)))
     return { message: 'Property deleted' }
   }
 
@@ -280,7 +278,7 @@ export class PropertiesService {
     }
 
     await this.prisma.propertyImage.delete({ where: { id: imageId } })
-    await this.removeFile(image.url)
+    await this.storage.remove(image.url)
 
     return { message: 'Image deleted' }
   }
@@ -403,9 +401,5 @@ export class PropertiesService {
     if (categorySlug !== LAND_SLUG && (rooms < 1 || bathrooms < 1)) {
       throw new BadRequestException('rooms and bathrooms must be at least 1 for this category')
     }
-  }
-
-  private async removeFile(url: string) {
-    await unlink(join(process.cwd(), url)).catch(() => {})
   }
 }

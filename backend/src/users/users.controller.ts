@@ -5,7 +5,7 @@ import { UsersService } from './users.service.js'
 import { UpdateUserDto } from './dto/update-user.dto.js'
 import { JwtAuthGuard } from '../common/guards/jwt-auth/jwt-auth.guard.js'
 import { CurrentUser } from '../common/decorators/current-user/current-user.decorator.js'
-import { avatarOptions } from './avatar.config.js'
+import { imageUploadOptions } from '../common/upload/image-upload-options.js'
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -25,7 +25,7 @@ export class UsersController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
   @Post('me/avatar')
-  @UseInterceptors(FileInterceptor('file', avatarOptions))
+  @UseInterceptors(FileInterceptor('file', imageUploadOptions(3)))
   uploadAvatar(@CurrentUser('id') userId: number, @UploadedFile() file: Express.Multer.File) {
     return this.usersService.setAvatar(userId, file)
   }

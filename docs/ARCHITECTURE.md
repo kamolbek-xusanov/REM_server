@@ -5,7 +5,7 @@
 ```
 Brauzer (React) ──HTTP/JSON──> NestJS API ──Prisma──> PostgreSQL
         │                          │
-        │                          └── uploads/ (rasm fayllari, /uploads orqali beriladi)
+        │                          └── Supabase Storage (rasm fayllari, sozlanmagan bo'lsa uploads/ papkasi)
         └── OpenStreetMap (xarita fonlari), Nominatim (manzil qidirish)
 ```
 
@@ -31,7 +31,9 @@ Har bir sohaga alohida NestJS moduli ajratilgan (controller, service, DTO). Umum
 - `JwtAuthGuard` va `OptionalJwtAuthGuard` tokenni tekshiradi (ikkinchisi tokensiz so'rovni ham o'tkazadi, e'lon sahifasi uchun).
 - `RolesGuard` va `@Roles('ADMIN')` admin yo'llarini yopadi.
 - `RateLimitGuard` kirish va ro'yxatdan o'tishni cheklaydi (xotirada, IP va yo'l bo'yicha).
-- `isRealImage` yuklangan fayl boshidagi baytlarni tekshiradi.
+- `isRealImage` yuklangan fayl boshidagi baytlarni tekshiradi, `processImage` rasmni kichraytirib WebP formatiga o'tkazadi va GPS kabi yashirin ma'lumotni o'chiradi.
+
+Rasmlar `storage/` moduli orqali saqlanadi. Servislar faqat `ImageStorage` klassini biladi. `SUPABASE_URL` va `SUPABASE_SECRET_KEY` berilsa `SupabaseImageStorage`, berilmasa `LocalImageStorage` (`uploads/` papkasi) ishlaydi. Bitta e'longa ko'pi bilan 10 ta rasm yuklanadi.
 
 Qidiruv `properties.service.ts` dagi `buildWhere` da yig'iladi: har bir so'z alohida shart bo'lib `AND` bilan birlashadi, so'zning ichida esa maydonlar va transliteratsiya variantlari (`search-terms.ts`) `OR` bilan. Narx oralig'i har bir valyuta uchun alohida shartga aylantiriladi, shuning uchun bazada narx asl valyutasida turaveradi. Narx bo'yicha saralash esa so'mga o'tkazib xotirada bajariladi, chunki turli valyutalarni SQL ichida solishtirib bo'lmaydi.
 
