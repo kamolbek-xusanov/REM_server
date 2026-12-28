@@ -3,7 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-            fontSize: {
+      fontSize: {
         xl: ['clamp(1.0625rem, 0.95rem + 0.6vw, 1.25rem)', { lineHeight: '1.5' }],
         '2xl': ['clamp(1.25rem, 1.05rem + 0.9vw, 1.5rem)', { lineHeight: '1.25' }],
         '3xl': ['clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem)', { lineHeight: '1.2' }],

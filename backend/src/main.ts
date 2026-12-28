@@ -5,10 +5,9 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app.module.js'
 import { securityHeaders } from './common/security/security-headers.js'
 
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
-    app.use(securityHeaders())
+  app.use(securityHeaders())
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -32,12 +31,9 @@ async function bootstrap() {
   SwaggerModule.setup('api', app, document)
 
   app.enableCors({
-    origin: [
-      'https://remserver.netlify.app',
-      'http://localhost:5173',
-    ],
+    origin: ['https://remserver.netlify.app', 'http://localhost:5173'],
     credentials: true,
-  });
+  })
 
   await app.listen(process.env.PORT ?? 3000)
 }

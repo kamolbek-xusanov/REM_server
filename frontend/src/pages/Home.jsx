@@ -183,7 +183,10 @@ function Featured({ items }) {
                 {p.area} {t('c.sqm')}
               </span>
             </div>
-            <Link to={`/properties/${p.id}`} className="btn-sand btn-nav mt-1 w-fit !rounded-full !py-2 text-sm sm:mt-2 sm:!py-3 sm:text-base">
+            <Link
+              to={`/properties/${p.id}`}
+              className="btn-sand btn-nav mt-1 w-fit !rounded-full !py-2 text-sm sm:mt-2 sm:!py-3 sm:text-base"
+            >
               {t('home.viewProp')}
               <span className="grid h-7 w-7 place-items-center rounded-full bg-wine-600 text-white">
                 <ArrowRight size={15} className="arrow" />

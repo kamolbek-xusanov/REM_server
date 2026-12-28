@@ -27,7 +27,6 @@ function AuthShell({ title, sub, children, foot }) {
         </p>
       </div>
       <div className="relative grid place-items-center px-4 py-10">
-       
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}

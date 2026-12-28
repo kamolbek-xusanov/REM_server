@@ -272,7 +272,11 @@ export default function Properties() {
         </div>
       </div>
       <div className="grid gap-8 xl:grid-cols-[300px_1fr]">
-        <aside className={`${open ? 'block' : 'hidden'} card filter-scroll h-fit p-4 [&_.input]:py-2.5 xl:sticky xl:top-20 xl:block xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto`}>{filters}</aside>
+        <aside
+          className={`${open ? 'block' : 'hidden'} card filter-scroll h-fit p-4 [&_.input]:py-2.5 xl:sticky xl:top-20 xl:block xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto`}
+        >
+          {filters}
+        </aside>
         <div className="min-w-0">
           {q.isError ? (
             <ErrorState error={q.error} onRetry={q.refetch} />
