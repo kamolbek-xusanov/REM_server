@@ -18,7 +18,7 @@ api.interceptors.request.use((cfg) => {
   return cfg
 })
 
-let onUnauthorized = () => { }
+let onUnauthorized = () => {}
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn
 }
