@@ -5,7 +5,8 @@ import { SupabaseImageStorage } from './supabase-image-storage.js'
 
 export function createImageStorage(env: NodeJS.ProcessEnv = process.env): ImageStorage {
   const url = env.SUPABASE_URL?.trim()
-  const key = env.SUPABASE_SECRET_KEY?.trim()
+  // A key pasted into a host's settings form can pick up a line break in the middle.
+  const key = env.SUPABASE_SECRET_KEY?.replace(/\s+/g, '')
 
   if (url && key) {
     return new SupabaseImageStorage({ url, key, bucket: env.SUPABASE_BUCKET?.trim() || 'images' })

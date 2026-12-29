@@ -1,10 +1,10 @@
-import { ServiceUnavailableException } from '@nestjs/common'
+import { Logger, ServiceUnavailableException } from '@nestjs/common'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { createServer, type IncomingHttpHeaders, type Server } from 'http'
 import type { AddressInfo } from 'net'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalImageStorage } from './local-image-storage.js'
 import { createImageStorage } from './storage.module.js'
 import { SupabaseImageStorage } from './supabase-image-storage.js'
@@ -57,6 +57,24 @@ describe('SupabaseImageStorage', () => {
   it('answers 503 when the storage refuses the image', async () => {
     status = 403
     await expect(storage.save('avatars', IMAGE)).rejects.toBeInstanceOf(ServiceUnavailableException)
+  })
+
+  it('accepts a key that was pasted with a line break in it', async () => {
+    const env = { SUPABASE_URL: origin, SUPABASE_SECRET_KEY: ' test-\n  key\n' }
+    await createImageStorage(env).save('avatars', IMAGE)
+    expect(calls[0].headers.apikey).toBe('test-key')
+  })
+
+  it('never writes the key to the log', async () => {
+    const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined)
+    // fetch refuses a header with a line break and quotes its value in the error
+    const key = 'very-secret\nkey'
+    const broken = new SupabaseImageStorage({ url: origin, key, bucket: 'images' })
+    await expect(broken.save('avatars', IMAGE)).rejects.toBeInstanceOf(ServiceUnavailableException)
+    expect(log).toHaveBeenCalledOnce()
+    expect(String(log.mock.calls[0][0])).toContain('[key]')
+    expect(String(log.mock.calls[0][0])).not.toContain('very-secret')
+    log.mockRestore()
   })
 
   it('deletes only its own images', async () => {
