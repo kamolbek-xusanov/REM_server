@@ -1,5 +1,11 @@
 # O'zgarishlar tarixi
 
+## Navbatdagi versiya
+
+- Rasmlar Supabase Storage'da saqlanadi, server qayta ishga tushsa ham yo'qolmaydi.
+- Rasm saqlashdan oldin kichraytiriladi va WebP formatiga o'tkaziladi.
+- Bitta e'longa 10 tagacha rasm.
+
 ## 1.0.0
 
 - Yangi dizayn: chap menyu, bosh sahifada katta rasm, "Joylashuv bo'yicha" xarita kartasi (faqat katta ekranda), tavsiya etilgan e'lonlar slayderi.

@@ -10,6 +10,7 @@ import { PropertiesModule } from './properties/properties.module.js'
 import { CategoriesModule } from './categories/categories.module.js'
 import { AuthModule } from './auth/auth.module.js'
 import { CurrencyModule } from './currency/currency.module.js'
+import { StorageModule } from './storage/storage.module.js'
 import { ServeStaticModule } from '@nestjs/serve-static'
 import { join } from 'path'
 import { setUploadHeaders } from './common/upload/upload-headers.js'
@@ -17,6 +18,7 @@ import { setUploadHeaders } from './common/upload/upload-headers.js'
 @Module({
   imports: [
     PrismaModule,
+    StorageModule,
     UsersModule,
     AuthModule,
     CategoriesModule,

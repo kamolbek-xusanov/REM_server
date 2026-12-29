@@ -1,14 +1,22 @@
 import { ValidationPipe } from '@nestjs/common'
 import type { INestApplication } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
+import sharp from 'sharp'
 import request from 'supertest'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const categories = [{ id: 1, name: 'Kvartira', slug: 'kvartira' }]
 const prismaMock = {
   $connect: vi.fn(),
   $disconnect: vi.fn(),
   category: { findMany: vi.fn().mockResolvedValue(categories) },
+  property: { findUnique: vi.fn().mockResolvedValue({ id: 5, ownerId: 7, status: 'PENDING' }) },
+  propertyImage: {
+    count: vi.fn().mockResolvedValue(0),
+    findFirst: vi.fn().mockResolvedValue(null),
+    create: vi.fn(({ data }: { data: object }) => Promise.resolve({ id: 1, ...data })),
+  },
 }
 
 describe('API (e2e, database mocked)', () => {
@@ -73,5 +81,45 @@ describe('API (e2e, database mocked)', () => {
     const server = app.getHttpServer()
     for (let i = 0; i < 10; i++) await request(server).post('/auth/login').send({})
     await request(server).post('/auth/login').send({}).expect(429)
+  })
+
+  describe('photo upload to Supabase', () => {
+    const upload = (file: Buffer, contentType: string) =>
+      request(app.getHttpServer())
+        .post('/properties/5/images')
+        .set('Authorization', `Bearer ${new JwtService({ secret: 'test-secret' }).sign({ sub: 7, role: 'USER' })}`)
+        .attach('file', file, { filename: 'photo', contentType })
+
+    beforeAll(() => {
+      vi.stubEnv('SUPABASE_URL', 'https://demo.supabase.co')
+      vi.stubEnv('SUPABASE_SECRET_KEY', 'test-key')
+    })
+
+    afterAll(() => {
+      vi.stubEnv('SUPABASE_URL', undefined)
+      vi.stubEnv('SUPABASE_SECRET_KEY', undefined)
+    })
+
+    it('stores a compressed photo and returns its public address', async () => {
+      const storage = vi.fn().mockResolvedValue(new Response('{}'))
+      vi.stubGlobal('fetch', storage)
+      const photo = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: 'red' } })
+        .jpeg()
+        .toBuffer()
+
+      const res = await upload(photo, 'image/jpeg').expect(201)
+
+      expect(res.body.url).toMatch(
+        /^https:\/\/demo\.supabase\.co\/storage\/v1\/object\/public\/images\/properties\/.+\.webp$/,
+      )
+      const sent = Buffer.from(storage.mock.calls[0][1].body)
+      expect(await sharp(sent).metadata()).toMatchObject({ format: 'webp', width: 1600, height: 800 })
+    })
+
+    it('refuses other file types, fake images and files that are too large', async () => {
+      await upload(Buffer.from('%PDF'), 'application/pdf').expect(400)
+      await upload(Buffer.from('<script>1</script>'), 'image/jpeg').expect(400)
+      await upload(Buffer.alloc(5 * 1024 * 1024 + 1), 'image/jpeg').expect(413)
+    })
   })
 })

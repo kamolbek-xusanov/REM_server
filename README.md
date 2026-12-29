@@ -25,7 +25,7 @@ The API runs on a free hosting plan, so the first request after a quiet period c
 
 | Part | Tools |
 | --- | --- |
-| Backend | NestJS, TypeScript, Prisma, PostgreSQL, Passport JWT, bcrypt, Multer, Helmet, Swagger |
+| Backend | NestJS, TypeScript, Prisma, PostgreSQL, Passport JWT, bcrypt, Multer, Sharp, Supabase Storage, Helmet, Swagger |
 | Frontend | React 18, Vite, Tailwind CSS, TanStack Query, Zustand, React Hook Form, Zod, Leaflet |
 | Quality | Vitest, Supertest, oxlint, ESLint, Prettier, GitHub Actions |
 
@@ -35,7 +35,8 @@ The API runs on a free hosting plan, so the first request after a quiet period c
 flowchart LR
   A[React client] -->|HTTP, JSON| B[NestJS API]
   B -->|Prisma| C[(PostgreSQL)]
-  B --> D[uploads folder]
+  B -->|photos| D[Supabase Storage]
+  A -->|loads photos| D
   B -->|exchange rates| E[Central Bank API]
   A --> F[OpenStreetMap, Nominatim]
 ```
@@ -52,6 +53,7 @@ backend/
     categories/    favorites/    inquiries/
     admin/         moderation
     currency/      exchange rates
+    storage/       photo storage: Supabase or a local folder
     common/        guards, decorators, uploads, security headers
   test/            e2e tests
 frontend/src/      components, pages, hooks, store, services, i18n
@@ -79,7 +81,7 @@ erDiagram
 - `JwtAuthGuard` protects private routes. `RolesGuard` with `@Roles('ADMIN')` protects admin routes.
 - Login and registration are limited to 10 requests per minute per IP and route.
 - Every request body is validated with DTOs, and unknown fields are removed.
-- Uploaded files are checked by their content, not only by extension.
+- Uploaded files are checked by their content, not only by extension. Photos are resized and converted to WebP, which also removes metadata such as the GPS position. A listing can have up to 10 photos.
 
 ## Running locally
 
@@ -115,6 +117,9 @@ npm run dev                 # http://localhost:5173
 | `JWT_EXPIRES_IN` | backend | Token lifetime, default `7d` |
 | `PORT` | backend | API port, default `3000` |
 | `CORS_ORIGIN` | backend | Allowed frontend addresses, separated by commas. Set it in production |
+| `SUPABASE_URL` | backend | Supabase project address. Without it, photos go to the local `uploads` folder |
+| `SUPABASE_SECRET_KEY` | backend | Supabase secret key. Keep it on the server only |
+| `SUPABASE_BUCKET` | backend | Public bucket for photos, default `images` |
 | `VITE_API_URL` | frontend | API address, default `http://localhost:3000` |
 
 ## API overview
@@ -146,7 +151,7 @@ The frontend is on Netlify and the API is on Render. For your own deployment:
 
 - Backend: `npm run build`, `npm run db:deploy`, `npm run start:prod`.
 - Frontend: set `VITE_API_URL`, run `npm run build`, and publish `frontend/dist`.
-- Keep `backend/uploads/` on a persistent disk. Otherwise photos are lost when the server restarts.
+- Photos: create a public bucket named `images` in Supabase Storage and set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, photos stay on the server's disk, and most free hosts wipe it on restart.
 
 ## More screenshots
 

@@ -16,6 +16,7 @@ import { LocationPicker } from '../components/MapView'
 import { ConfirmModal, ErrorState, Field, FullSpinner, Page, Spinner, toast, useErrMsg } from '../components/ui'
 
 const OK = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_IMAGES = 10 // the server allows the same number
 const Section = ({ n, title, children }) => (
   <section className="card p-6">
     <h2 className="mb-5 flex items-center gap-3 text-lg font-bold">
@@ -113,6 +114,11 @@ export default function PropertyForm() {
       if (!OK.includes(f.type)) return toast('error', `${f.name}: ${t('p.badType')}`)
       if (f.size > 5 * 1024 * 1024) return toast('error', `${f.name}: ${t('p.bigFile')}`)
       next.push({ key: Math.random().toString(36).slice(2), file: f, url: URL.createObjectURL(f), pct: 0 })
+    })
+    const free = Math.max(0, MAX_IMAGES - (isEdit ? q.data.images.length : 0) - files.length)
+    next.splice(free).forEach((f, i) => {
+      URL.revokeObjectURL(f.url)
+      if (i === 0) toast('error', t('p.tooMany', { n: MAX_IMAGES }))
     })
     setFiles((s) => [...s, ...next])
   }

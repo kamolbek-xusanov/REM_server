@@ -9,7 +9,7 @@ import { OptionalJwtAuthGuard } from '../common/guards/optional-jwt-auth/optiona
 import { QueryPropertiesDto } from './dto/query-properties.dto.js'
 import { UseInterceptors, UploadedFile } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
-import { multerOptions } from './multer.config.js'
+import { imageUploadOptions } from '../common/upload/image-upload-options.js'
 import { ApiBody, ApiConsumes } from '@nestjs/swagger'
 
 @Controller('properties')
@@ -64,7 +64,7 @@ export class PropertiesController {
   })
   @Post(':id/images')
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FileInterceptor('file', multerOptions))
+  @UseInterceptors(FileInterceptor('file', imageUploadOptions(5)))
   addImage(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser('id') userId: number,

@@ -1,10 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
-import { unlink } from 'fs/promises'
-import { join } from 'path'
 import { UpdateUserDto } from './dto/update-user.dto.js'
 import { PrismaService } from '../prisma/prisma.service.js'
-import { AVATAR_URL_PREFIX } from './avatar.config.js'
-import { isRealImage } from '../common/upload/verify-image.js'
+import { AVATAR_SIZE, processImage } from '../common/upload/process-image.js'
+import { ImageStorage } from '../storage/image-storage.js'
 
 const userSelect = {
   id: true,
@@ -18,7 +16,10 @@ const userSelect = {
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private storage: ImageStorage,
+  ) {}
 
   async findMe(userId: number) {
     const user = await this.prisma.user.findUnique({
@@ -46,20 +47,19 @@ export class UsersService {
       throw new BadRequestException('Image file is required')
     }
 
+    const current = await this.findMe(userId)
+    const avatarUrl = await this.storage.save('avatars', await processImage(file.buffer, AVATAR_SIZE))
+
     try {
-      if (!(await isRealImage(file.path))) {
-        throw new BadRequestException('File is not a valid image')
-      }
-      const current = await this.findMe(userId)
       const user = await this.prisma.user.update({
         where: { id: userId },
-        data: { avatarUrl: AVATAR_URL_PREFIX + file.filename },
+        data: { avatarUrl },
         select: userSelect,
       })
-      await this.removeFile(current.avatarUrl)
+      await this.storage.remove(current.avatarUrl)
       return user
     } catch (error) {
-      await unlink(file.path).catch(() => {})
+      await this.storage.remove(avatarUrl)
       throw error
     }
   }
@@ -71,13 +71,7 @@ export class UsersService {
       data: { avatarUrl: null },
       select: userSelect,
     })
-    await this.removeFile(current.avatarUrl)
+    await this.storage.remove(current.avatarUrl)
     return user
-  }
-
-  private async removeFile(url: string | null) {
-    if (url?.startsWith(AVATAR_URL_PREFIX)) {
-      await unlink(join(process.cwd(), url)).catch(() => {})
-    }
   }
 }

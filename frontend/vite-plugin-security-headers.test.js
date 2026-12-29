@@ -28,7 +28,7 @@ describe('buildCsp', () => {
 
   it('allows the services the frontend really uses and nothing wider', () => {
     expect(directive('connect-src')).toBe(`connect-src 'self' ${API} https://nominatim.openstreetmap.org`)
-    expect(directive('img-src')).toContain(`${API} https://tile.openstreetmap.org`)
+    expect(directive('img-src')).toContain(`${API} https://*.supabase.co https://tile.openstreetmap.org`)
     expect(directive('img-src')).toContain('blob:')
     expect(directive('style-src')).toContain('https://fonts.googleapis.com')
     expect(directive('font-src')).toBe("font-src 'self' https://fonts.gstatic.com")
