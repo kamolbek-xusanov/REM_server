@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 export const authService = {
   register: (d) => api.post('/auth/register', d).then((r) => r.data),
   login: (d) => api.post('/auth/login', d).then((r) => r.data),
+  google: (d) => api.post('/auth/google', d).then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data),
   updateMe: (d) => api.patch('/users/me', d).then((r) => r.data),
   uploadAvatar: (file, onProgress) => {

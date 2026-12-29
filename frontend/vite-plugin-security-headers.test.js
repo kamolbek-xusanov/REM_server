@@ -22,12 +22,15 @@ describe('buildCsp', () => {
   const csp = buildCsp({ apiOrigin: API, scriptHashes: [HASH_OF_ALERT_1] })
   const directive = (name) => csp.split('; ').find((part) => part.startsWith(`${name} `)) ?? ''
 
-  it('allows scripts only from the site itself and the hashed inline script', () => {
-    expect(directive('script-src')).toBe(`script-src 'self' ${HASH_OF_ALERT_1}`)
+  it('allows scripts only from the site itself, the hashed inline script and Google sign-in', () => {
+    expect(directive('script-src')).toBe(`script-src 'self' ${HASH_OF_ALERT_1} https://accounts.google.com/gsi/client`)
   })
 
   it('allows the services the frontend really uses and nothing wider', () => {
-    expect(directive('connect-src')).toBe(`connect-src 'self' ${API} https://nominatim.openstreetmap.org`)
+    expect(directive('connect-src')).toBe(
+      `connect-src 'self' ${API} https://nominatim.openstreetmap.org https://accounts.google.com/gsi/`,
+    )
+    expect(directive('frame-src')).toBe('frame-src https://accounts.google.com/gsi/')
     expect(directive('img-src')).toContain(`${API} https://*.supabase.co https://tile.openstreetmap.org`)
     expect(directive('img-src')).toContain('blob:')
     expect(directive('style-src')).toContain('https://fonts.googleapis.com')

@@ -1,15 +1,19 @@
 import { Injectable, ConflictException, UnauthorizedException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import * as bcrypt from 'bcrypt'
+import type { User } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { RegisterDto } from './dto/register.dto.js'
 import { LoginDto } from './dto/login.dto.js'
+import { GoogleLoginDto } from './dto/google-login.dto.js'
+import { GoogleTokenVerifier } from './google-token.verifier.js'
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private google: GoogleTokenVerifier,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -58,23 +62,26 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials')
     }
 
-    const accessToken = this.jwtService.sign({
-      sub: user.id,
-      email: user?.email,
-      role: user?.role,
-    })
+    return this.createSession(user)
+  }
 
-    return {
-      accessToken,
-      user: {
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
-        avatarUrl: user.avatarUrl,
-        role: user.role,
-      },
+  async loginWithGoogle({ credential, password }: GoogleLoginDto) {
+    const profile = await this.google.verify(credential)
+
+    const linkedUser = await this.prisma.user.findUnique({ where: { googleId: profile.googleId } })
+    if (linkedUser) return this.createSession(linkedUser)
+
+    const existingUser = await this.findByEmail(profile.email)
+    if (!existingUser) {
+      return this.createSession(await this.prisma.user.create({ data: profile }))
     }
+
+    await this.confirmOwnership(existingUser, password)
+    const user = await this.prisma.user.update({
+      where: { id: existingUser.id },
+      data: { googleId: profile.googleId },
+    })
+    return this.createSession(user)
   }
 
   async me(userId: number) {
@@ -96,5 +103,46 @@ export class AuthService {
     }
 
     return user
+  }
+
+  // Emails are not verified at registration, so somebody else may have registered this address first.
+  // The password proves that the account and the Google profile belong to the same person.
+  private async confirmOwnership(user: User, password?: string) {
+    if (user.googleId || !user.passwordHash) {
+      throw new ConflictException('Email is linked to another Google account')
+    }
+    if (!password) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        message: 'Enter the password of this account once to link it with Google',
+        code: 'PASSWORD_REQUIRED',
+      })
+    }
+    if (!(await bcrypt.compare(password, user.passwordHash))) {
+      throw new UnauthorizedException('Invalid credentials')
+    }
+  }
+
+  // The database search treats "_" as any character, so the result is compared once more.
+  private async findByEmail(email: string) {
+    const users = await this.prisma.user.findMany({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    })
+    return users.find((user) => user.email.toLowerCase() === email.toLowerCase())
+  }
+
+  private createSession(user: User) {
+    return {
+      accessToken: this.jwtService.sign({ sub: user.id, email: user.email, role: user.role }),
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        avatarUrl: user.avatarUrl,
+        role: user.role,
+      },
+    }
   }
 }

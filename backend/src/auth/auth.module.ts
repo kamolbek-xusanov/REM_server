@@ -3,6 +3,7 @@ import { JwtModule, type JwtSignOptions } from '@nestjs/jwt'
 import { PassportModule } from '@nestjs/passport'
 import { AuthService } from './auth.service.js'
 import { AuthController } from './auth.controller.js'
+import { GoogleTokenVerifier } from './google-token.verifier.js'
 import { JwtStrategy } from './jwt.strategy/jwt.strategy.js'
 
 @Module({
@@ -14,7 +15,7 @@ import { JwtStrategy } from './jwt.strategy/jwt.strategy.js'
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, GoogleTokenVerifier, JwtStrategy],
   exports: [AuthService],
 })
 export class AuthModule {}

@@ -120,7 +120,9 @@ npm run dev                 # http://localhost:5173
 | `SUPABASE_URL` | backend | Supabase project address. Without it, photos go to the local `uploads` folder |
 | `SUPABASE_SECRET_KEY` | backend | Supabase secret key. Keep it on the server only |
 | `SUPABASE_BUCKET` | backend | Public bucket for photos, default `images` |
+| `GOOGLE_CLIENT_ID` | backend | Google OAuth web client id. Without it, `/auth/google` answers 503 |
 | `VITE_API_URL` | frontend | API address, default `http://localhost:3000` |
+| `VITE_GOOGLE_CLIENT_ID` | frontend | The same client id. Without it, the Google button is hidden |
 
 ## API overview
 
@@ -152,6 +154,8 @@ The frontend is on Netlify and the API is on Render. For your own deployment:
 - Backend: `npm run build`, `npm run db:deploy`, `npm run start:prod`.
 - Frontend: set `VITE_API_URL`, run `npm run build`, and publish `frontend/dist`.
 - Photos: create a public bucket named `images` in Supabase Storage and set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, photos stay on the server's disk, and most free hosts wipe it on restart.
+
+- Google sign-in (optional): create an OAuth client of type "Web application" in Google Cloud, add the frontend address to "Authorized JavaScript origins", and set `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`. Run `npm run db:deploy` before starting this version.
 
 ## More screenshots
 

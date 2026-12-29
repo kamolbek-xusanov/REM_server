@@ -5,6 +5,7 @@
 - Rasmlar Supabase Storage'da saqlanadi, server qayta ishga tushsa ham yo'qolmaydi.
 - Rasm saqlashdan oldin kichraytiriladi va WebP formatiga o'tkaziladi.
 - Bitta e'longa 10 tagacha rasm.
+- Google orqali kirish va ro'yxatdan o'tish.
 
 ## 1.0.0
 

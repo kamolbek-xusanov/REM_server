@@ -15,7 +15,7 @@ Frontend va backend bir-biriga faqat HTTP orqali bog'langan, shuning uchun ularn
 
 `backend/prisma/schema.prisma` da oltita model bor:
 
-- **User**: ism, email, parol xeshi, telefon, profil rasmi, rol (`USER` yoki `ADMIN`).
+- **User**: ism, email, parol xeshi (faqat Google bilan kirganlarda bo'sh), `googleId`, telefon, profil rasmi, rol (`USER` yoki `ADMIN`).
 - **Category**: nom va `slug` (masalan, `kvartira`, `uy`, `ofis`, `yer`).
 - **Property**: sarlavha, tavsif, narx va valyuta, maydon, xonalar va hammomlar, tur (`SALE`, `RENT`), holat (`PENDING`, `APPROVED`, `REJECTED`), manzil, shahar, koordinatalar, egasi va kategoriyasi. `status`, `city`, `categoryId`, `ownerId` bo'yicha indekslar bor.
 - **PropertyImage**: e'lon rasmlari, `sortOrder` bilan.
@@ -29,6 +29,7 @@ Migratsiyalar `backend/prisma/migrations/` da, ularni `prisma migrate deploy` qo
 Har bir sohaga alohida NestJS moduli ajratilgan (controller, service, DTO). Umumiy narsalar `common/` da:
 
 - `JwtAuthGuard` va `OptionalJwtAuthGuard` tokenni tekshiradi (ikkinchisi tokensiz so'rovni ham o'tkazadi, e'lon sahifasi uchun).
+- `GoogleTokenVerifier` Google ID tokenining imzosi, muddati va aynan shu sayt uchun berilganini tekshiradi. Keyin API o'zining oddiy JWT tokenini beradi. Email oldin parol bilan ro'yxatdan o'tgan bo'lsa, bog'lash uchun parol bir marta so'raladi: ro'yxatdan o'tishda email tasdiqlanmaydi, shuning uchun uni boshqa odam egallab olgan bo'lishi mumkin.
 - `RolesGuard` va `@Roles('ADMIN')` admin yo'llarini yopadi.
 - `RateLimitGuard` kirish va ro'yxatdan o'tishni cheklaydi (xotirada, IP va yo'l bo'yicha).
 - `isRealImage` yuklangan fayl boshidagi baytlarni tekshiradi, `processImage` rasmni kichraytirib WebP formatiga o'tkazadi va GPS kabi yashirin ma'lumotni o'chiradi.

@@ -8,6 +8,8 @@ const ENFORCE_CSP = false
 
 const PERMISSIONS_POLICY = 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)'
 
+const GOOGLE_SIGN_IN = 'https://accounts.google.com/gsi/'
+
 export function inlineScriptHashes(html) {
   return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
     (match) => `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`,
@@ -17,11 +19,12 @@ export function inlineScriptHashes(html) {
 export function buildCsp({ apiOrigin, scriptHashes }) {
   const directives = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", ...scriptHashes],
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+    'script-src': ["'self'", ...scriptHashes, `${GOOGLE_SIGN_IN}client`],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', `${GOOGLE_SIGN_IN}style`],
     'font-src': ["'self'", 'https://fonts.gstatic.com'],
     'img-src': ["'self'", 'data:', 'blob:', apiOrigin, 'https://*.supabase.co', 'https://tile.openstreetmap.org'],
-    'connect-src': ["'self'", apiOrigin, 'https://nominatim.openstreetmap.org'],
+    'connect-src': ["'self'", apiOrigin, 'https://nominatim.openstreetmap.org', GOOGLE_SIGN_IN],
+    'frame-src': [GOOGLE_SIGN_IN],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
