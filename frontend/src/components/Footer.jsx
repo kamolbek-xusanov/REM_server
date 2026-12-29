@@ -11,6 +11,7 @@ export default function Footer() {
     ['/properties', 'nav.properties'],
     ['/map', 'nav.map'],
     [user ? '/dashboard/properties/new' : '/login', 'nav.add'],
+    ['/privacy', 'f.privacy'],
   ]
   return (
     <footer className="mt-16 border-t border-ivory-200">
