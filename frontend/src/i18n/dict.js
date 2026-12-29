@@ -134,6 +134,7 @@ export default {
     'Современная платформа недвижимости',
   ],
   'f.rights': ['Barcha huquqlar himoyalangan.', 'All rights reserved.', 'Все права защищены.'],
+  'f.privacy': ['Maxfiylik siyosati', 'Privacy policy', 'Политика конфиденциальности'],
   'f.nav': ['Sahifalar', 'Pages', 'Страницы'],
   'f.acc': ['Hisob', 'Account', 'Аккаунт'],
   'l.title': ["E'lonlar", 'Properties', 'Объявления'],

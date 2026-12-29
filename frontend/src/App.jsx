@@ -9,6 +9,7 @@ import Home from './pages/Home'
 import Properties from './pages/Properties'
 const PropertyDetails = lazy(() => import('./pages/PropertyDetails'))
 const MapPage = lazy(() => import('./pages/MapPage'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const Login = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Login })))
 const Register = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Register })))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="properties" element={<Properties />} />
             <Route path="properties/:id" element={<PropertyDetails />} />
             <Route path="map" element={<MapPage />} />
+            <Route path="privacy" element={<Privacy />} />
             <Route
               path="dashboard/properties/new"
               element={
