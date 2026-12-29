@@ -25,7 +25,7 @@ const DEMO_COUNT = 6
 
 function createPlaceholder(index: number) {
   const fileName = `seed-${index + 1}.jpg`
-  copyFileSync(join(ASSETS_DIR, `demo-${(index % DEMO_COUNT) + 1}.jpg`), join(UPLOAD_DIR, fileName))
+  copyFileSync(join(ASSETS_DIR, `seed-${(index % DEMO_COUNT) + 1}.jpg`), join(UPLOAD_DIR, fileName))
   return `/uploads/${fileName}`
 }
 
