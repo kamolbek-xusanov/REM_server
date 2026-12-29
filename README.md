@@ -116,7 +116,7 @@ npm run dev                 # http://localhost:5173
 | `JWT_SECRET` | backend | Secret used to sign tokens |
 | `JWT_EXPIRES_IN` | backend | Token lifetime, default `7d` |
 | `PORT` | backend | API port, default `3000` |
-| `CORS_ORIGIN` | backend | Allowed frontend addresses, separated by commas. Set it in production |
+| `CORS_ORIGIN` | backend | Extra allowed frontend addresses, separated by commas. The live site and `http://localhost:5173` are always allowed |
 | `SUPABASE_URL` | backend | Supabase project address. Without it, photos go to the local `uploads` folder |
 | `SUPABASE_SECRET_KEY` | backend | Supabase secret key. Keep it on the server only |
 | `SUPABASE_BUCKET` | backend | Public bucket for photos, default `images` |

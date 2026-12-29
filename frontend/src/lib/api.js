@@ -10,7 +10,8 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
-export const api = axios.create({ baseURL: API_URL, timeout: 20000 })
+// The free API host falls asleep and may need about a minute to wake up.
+export const api = axios.create({ baseURL: API_URL, timeout: 70000 })
 
 api.interceptors.request.use((cfg) => {
   const t = tokenStore.get()
