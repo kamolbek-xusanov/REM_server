@@ -68,6 +68,12 @@ export default {
   ],
   'a.link': ["Bog'lash va kirish", 'Link and sign in', 'Связать и войти'],
   'a.badPass': ["Parol noto'g'ri", 'Incorrect password', 'Неверный пароль'],
+  'a.google': ['Google orqali kirish', 'Continue with Google', 'Продолжить с Google'],
+  'a.googleOff': [
+    'Google orqali kirish yuklanmadi. Sahifani yangilang yoki parol bilan kiring.',
+    'Google sign-in did not load. Refresh the page or use your password.',
+    'Вход через Google не загрузился. Обновите страницу или войдите с паролем.',
+  ],
   'a.googleErr': [
     "Google orqali kirib bo'lmadi. Qayta urinib ko'ring yoki parol bilan kiring.",
     'Google sign-in failed. Try again or use your password.',
