@@ -10,6 +10,7 @@ import { useAuth } from '../store/auth'
 import { authService } from '../services'
 import { parseError } from '../lib/api'
 import { Field, Spinner, toast, useErrMsg } from '../components/ui'
+import { GoogleSignIn } from '../components/GoogleSignIn'
 import { Logo, VillaArt } from '../components/art'
 
 function AuthShell({ title, sub, children, foot }) {
@@ -121,6 +122,7 @@ export function Login() {
           {t('nav.login')}
         </button>
       </form>
+      <GoogleSignIn from={from} />
     </AuthShell>
   )
 }
@@ -217,6 +219,7 @@ export function Register() {
           {t('nav.register')}
         </button>
       </form>
+      <GoogleSignIn from={from} />
     </AuthShell>
   )
 }

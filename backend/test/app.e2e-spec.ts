@@ -83,6 +83,13 @@ describe('API (e2e, database mocked)', () => {
     await request(server).post('/auth/login').send({}).expect(429)
   })
 
+  it('POST /auth/google validates the body and refuses a fake token', async () => {
+    vi.stubEnv('GOOGLE_CLIENT_ID', 'test-client')
+    const server = app.getHttpServer()
+    await request(server).post('/auth/google').send({}).expect(400)
+    await request(server).post('/auth/google').send({ credential: 'fake' }).expect(401)
+  })
+
   describe('photo upload to Supabase', () => {
     const upload = (file: Buffer, contentType: string) =>
       request(app.getHttpServer())

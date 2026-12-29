@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { authService } from '../services'
 import { tokenStore } from '../lib/api'
 
-export const useAuth = create((set) => ({
+export const useAuth = create((set, get) => ({
   user: null,
   ready: !tokenStore.get(),
   async bootstrap() {
@@ -14,8 +14,10 @@ export const useAuth = create((set) => ({
       set({ user: null, ready: true })
     }
   },
-  async login(creds) {
-    const { accessToken, user } = await authService.login(creds)
+  login: (creds) => get().startSession(authService.login(creds)),
+  loginWithGoogle: (data) => get().startSession(authService.google(data)),
+  async startSession(request) {
+    const { accessToken, user } = await request
     tokenStore.set(accessToken)
     set({ user })
     return user

@@ -22,13 +22,16 @@ Xatolar bir xil ko'rinishda qaytadi: `{ "statusCode": 400, "message": "...", "er
 | ------ | ------------------ | ------ | ------------------------------------------------------------------- |
 | POST   | `/auth/register`   | -      | `{ fullName, email, password (6+), phone? }`, token va foydalanuvchi |
 | POST   | `/auth/login`      | -      | `{ email, password }`, token va foydalanuvchi                       |
+| POST   | `/auth/google`     | -      | `{ credential, password? }`, Google ID tokeni; token va foydalanuvchi |
 | GET    | `/auth/me`         | token  | Joriy foydalanuvchi                                                 |
 | GET    | `/users/me`        | token  | Profil                                                              |
 | PATCH  | `/users/me`        | token  | `{ fullName?, phone? }`                                             |
 | POST   | `/users/me/avatar` | token  | `multipart/form-data`, maydon nomi `file` (JPEG, PNG, WebP, 3 MB)   |
 | DELETE | `/users/me/avatar` | token  | Profil rasmini o'chirish                                            |
 
-`/auth/register` va `/auth/login` bir IP'dan daqiqasiga 10 marta so'ralishi mumkin, undan keyin `429`.
+`/auth/google` da email parolli hisobga tegishli bo'lsa, `409` va `code: "PASSWORD_REQUIRED"` qaytadi. So'rov `password` bilan qayta yuborilsa, hisob Google bilan bog'lanadi.
+
+`/auth/register`, `/auth/login` va `/auth/google` bir IP'dan daqiqasiga 10 marta so'ralishi mumkin, undan keyin `429`.
 
 ## E'lonlar
 
