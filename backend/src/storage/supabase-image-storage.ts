@@ -31,7 +31,7 @@ export class SupabaseImageStorage extends ImageStorage {
         body: new Uint8Array(image),
       })
     } catch (error) {
-      this.logger.error(`Image upload failed: ${String(error)}`)
+      this.logger.error(`Image upload failed: ${this.describe(error)}`)
       throw new ServiceUnavailableException('Image storage is not available, try again later')
     }
     return this.publicPrefix + path
@@ -47,8 +47,13 @@ export class SupabaseImageStorage extends ImageStorage {
         body: JSON.stringify({ prefixes: [url.slice(this.publicPrefix.length)] }),
       })
     } catch (error) {
-      this.logger.warn(`Image was not deleted from storage: ${String(error)}`)
+      this.logger.warn(`Image was not deleted from storage: ${this.describe(error)}`)
     }
+  }
+
+  // An error about a bad header quotes the header, so the key must be cut out before logging.
+  private describe(error: unknown) {
+    return String(error).replaceAll(this.options.key, '[key]')
   }
 
   private async send(url: string, init: RequestInit) {
