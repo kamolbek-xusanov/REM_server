@@ -76,10 +76,17 @@ export class AuthService {
       return this.createSession(await this.prisma.user.create({ data: profile }))
     }
 
-    await this.confirmOwnership(existingUser, password)
+    if (existingUser.googleId) {
+      throw new ConflictException('Email is linked to another Google account')
+    }
+    const isAdmin = existingUser.role === 'ADMIN'
+    if (isAdmin) await this.confirmPassword(existingUser, password)
+
+    // Google proves who owns the address, registration does not. The old password may belong to somebody
+    // who registered this address first, so it stops working.
     const user = await this.prisma.user.update({
       where: { id: existingUser.id },
-      data: { googleId: profile.googleId },
+      data: { googleId: profile.googleId, ...(!isAdmin && { passwordHash: null }) },
     })
     return this.createSession(user)
   }
@@ -105,12 +112,9 @@ export class AuthService {
     return user
   }
 
-  // Emails are not verified at registration, so somebody else may have registered this address first.
-  // The password proves that the account and the Google profile belong to the same person.
-  private async confirmOwnership(user: User, password?: string) {
-    if (user.googleId || !user.passwordHash) {
-      throw new ConflictException('Email is linked to another Google account')
-    }
+  // An admin account may have been opened with an address that belongs to somebody else.
+  // Its password is asked once, so that person cannot become an admin through Google.
+  private async confirmPassword(user: User, password?: string) {
     if (!password) {
       throw new ConflictException({
         statusCode: 409,
@@ -119,7 +123,7 @@ export class AuthService {
         code: 'PASSWORD_REQUIRED',
       })
     }
-    if (!(await bcrypt.compare(password, user.passwordHash))) {
+    if (!(await bcrypt.compare(password, user.passwordHash ?? ''))) {
       throw new UnauthorizedException('Invalid credentials')
     }
   }

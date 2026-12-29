@@ -53,8 +53,18 @@ describe('AuthService Google sign-in', () => {
     expect(user.update).not.toHaveBeenCalled()
   })
 
-  it('asks for the password before linking an account that already exists', async () => {
+  it('links an existing account without a password and turns its old password off', async () => {
     user.findMany.mockResolvedValue([account({ email: 'Ali_V@gmail.com' })])
+
+    const session = await service.loginWithGoogle({ credential: 't' })
+
+    expect(user.update).toHaveBeenCalledWith({ where: { id: 7 }, data: { googleId: 'g-1', passwordHash: null } })
+    expect(user.create).not.toHaveBeenCalled()
+    expect(session.user.id).toBe(7)
+  })
+
+  it('asks for the password before linking an admin account', async () => {
+    user.findMany.mockResolvedValue([account({ role: 'ADMIN' })])
 
     await expect(service.loginWithGoogle({ credential: 't' })).rejects.toMatchObject({
       status: 409,
@@ -65,8 +75,8 @@ describe('AuthService Google sign-in', () => {
     expect(user.create).not.toHaveBeenCalled()
   })
 
-  it('links the account when the password is right', async () => {
-    user.findMany.mockResolvedValue([account()])
+  it('links an admin account when the password is right, and keeps the password', async () => {
+    user.findMany.mockResolvedValue([account({ role: 'ADMIN' })])
 
     const session = await service.loginWithGoogle({ credential: 't', password: 'secret1' })
 

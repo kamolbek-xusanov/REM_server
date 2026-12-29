@@ -29,7 +29,7 @@ Xatolar bir xil ko'rinishda qaytadi: `{ "statusCode": 400, "message": "...", "er
 | POST   | `/users/me/avatar` | token  | `multipart/form-data`, maydon nomi `file` (JPEG, PNG, WebP, 3 MB)   |
 | DELETE | `/users/me/avatar` | token  | Profil rasmini o'chirish                                            |
 
-`/auth/google` da email parolli hisobga tegishli bo'lsa, `409` va `code: "PASSWORD_REQUIRED"` qaytadi. So'rov `password` bilan qayta yuborilsa, hisob Google bilan bog'lanadi.
+`/auth/google` da email parolli hisobga tegishli bo'lsa, hisob Google bilan o'zi bog'lanadi va eski parol o'chadi. Faqat admin hisobi uchun bir marta parol kerak: `409` va `code: "PASSWORD_REQUIRED"` qaytadi, so'rov `password` bilan qayta yuboriladi.
 
 `/auth/register`, `/auth/login` va `/auth/google` bir IP'dan daqiqasiga 10 marta so'ralishi mumkin, undan keyin `429`.
 

@@ -29,7 +29,7 @@ Migratsiyalar `backend/prisma/migrations/` da, ularni `prisma migrate deploy` qo
 Har bir sohaga alohida NestJS moduli ajratilgan (controller, service, DTO). Umumiy narsalar `common/` da:
 
 - `JwtAuthGuard` va `OptionalJwtAuthGuard` tokenni tekshiradi (ikkinchisi tokensiz so'rovni ham o'tkazadi, e'lon sahifasi uchun).
-- `GoogleTokenVerifier` Google ID tokenining imzosi, muddati va aynan shu sayt uchun berilganini tekshiradi. Keyin API o'zining oddiy JWT tokenini beradi. Email oldin parol bilan ro'yxatdan o'tgan bo'lsa, bog'lash uchun parol bir marta so'raladi: ro'yxatdan o'tishda email tasdiqlanmaydi, shuning uchun uni boshqa odam egallab olgan bo'lishi mumkin.
+- `GoogleTokenVerifier` Google ID tokenining imzosi, muddati va aynan shu sayt uchun berilganini tekshiradi. Keyin API o'zining oddiy JWT tokenini beradi. Email oldin parol bilan ro'yxatdan o'tgan bo'lsa, hisob Google bilan o'zi bog'lanadi va eski parol o'chadi: ro'yxatdan o'tishda email tasdiqlanmaydi, shuning uchun parol boshqa odamniki bo'lishi mumkin, email egasini esa Google tasdiqlaydi. Admin hisobini bog'lashda parol bir marta so'raladi.
 - `RolesGuard` va `@Roles('ADMIN')` admin yo'llarini yopadi.
 - `RateLimitGuard` kirish va ro'yxatdan o'tishni cheklaydi (xotirada, IP va yo'l bo'yicha).
 - `isRealImage` yuklangan fayl boshidagi baytlarni tekshiradi, `processImage` rasmni kichraytirib WebP formatiga o'tkazadi va GPS kabi yashirin ma'lumotni o'chiradi.
