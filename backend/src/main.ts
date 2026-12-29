@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core'
 import { ValidationPipe } from '@nestjs/common'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app.module.js'
+import { corsOptions } from './common/security/cors.js'
 import { securityHeaders } from './common/security/security-headers.js'
 
 async function bootstrap() {
@@ -15,10 +16,7 @@ async function bootstrap() {
       transform: true,
     }),
   )
-  const origins = process.env.CORS_ORIGIN?.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
-  app.enableCors({ origin: origins?.length ? origins : true })
+  app.enableCors(corsOptions())
 
   const config = new DocumentBuilder()
     .setTitle('Real Estate Marketplace API')
@@ -29,11 +27,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup('api', app, document)
-
-  app.enableCors({
-    origin: ['https://remserver.netlify.app', 'http://localhost:5173'],
-    credentials: true,
-  })
 
   await app.listen(process.env.PORT ?? 3000)
 }

@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import sharp from 'sharp'
 import request from 'supertest'
+import { corsOptions } from '../src/common/security/cors.js'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const categories = [{ id: 1, name: 'Kvartira', slug: 'kvartira' }]
@@ -41,6 +42,7 @@ describe('API (e2e, database mocked)', () => {
 
     app = moduleRef.createNestApplication()
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }))
+    app.enableCors(corsOptions('http://localhost:5173'))
     await app.init()
   })
 
@@ -81,6 +83,17 @@ describe('API (e2e, database mocked)', () => {
     const server = app.getHttpServer()
     for (let i = 0; i < 10; i++) await request(server).post('/auth/login').send({})
     await request(server).post('/auth/login').send({}).expect(429)
+  })
+
+  it('lets the site send a JSON sign-in request, and no other site', async () => {
+    const preflight = (origin: string) =>
+      request(app.getHttpServer())
+        .options('/auth/login')
+        .set({ Origin: origin, 'Access-Control-Request-Method': 'POST' })
+    const allowed = await preflight('https://remserver.netlify.app')
+    const refused = await preflight('https://evil.example')
+    expect(allowed.headers['access-control-allow-origin']).toBe('https://remserver.netlify.app')
+    expect(refused.headers['access-control-allow-origin']).toBeUndefined()
   })
 
   it('POST /auth/google validates the body and refuses a fake token', async () => {

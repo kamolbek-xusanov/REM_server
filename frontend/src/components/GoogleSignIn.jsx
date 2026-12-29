@@ -41,7 +41,8 @@ function GoogleButton({ onCredential }) {
     }
   }, [lang, dark])
 
-  return <div ref={box} className="flex min-h-11 justify-center" />
+  // Google's frame is a light page: in dark mode the browser would paint a white box behind it.
+  return <div ref={box} className="flex min-h-11 justify-center" style={{ colorScheme: 'light' }} />
 }
 
 export function GoogleSignIn({ from }) {
