@@ -8,6 +8,8 @@ export default defineConfig({
   },
   engine: 'classic',
   datasource: {
-    url: env('DATABASE_URL'),
+    // Migrations take a database lock, which gets stuck behind the pooler. The CLI connects directly;
+    // only this file changes the host, the app itself keeps using the pooler.
+    url: env('DATABASE_URL').replace('@pooled.db.prisma.io', '@db.prisma.io'),
   },
 })
